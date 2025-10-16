@@ -1,51 +1,29 @@
-import java.util.concurrent.atomic.AtomicInteger;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 
-class Main {
-    public static void main(String[] args) throws InterruptedException {
-        new InterferenceExample().example();
-    }
-}
+public class JavaCopyFile {
 
-public class InterferenceThread extends Thread {
-    private final InterferenceExample checker;
-    private static int i;
+    public static void main(String[] args) throws InterruptedException, IOException {
 
-    InterferenceThread(InterferenceExample checker) {
-        this.checker = checker;
-    }
+        File source = new File("/Users/oleg/Documents/программирование/системное программирование/8 лаба (асинхронность)/source.txt");
+        File destination = new File("/Users/oleg/Documents/программирование/системное программирование/destination.txt");
+        long start = System.nanoTime();
+        copyFileUsingJava7Files(source, destination);
+        System.out.println("Время копирования файла с помощью класса Files Java 7 = " + (System.nanoTime() - start));
 
-    private void increment() {
-        i++;
-    }
-
-    int getI() {
-        return i;
+        File source1 = new File("/Users/oleg/Documents/программирование/системное программирование/8 лаба (асинхронность)/source1.txt");
+        File destination1 = new File("/Users/oleg/Documents/программирование/системное программирование/destination1.txt");
+        moveFileUsingJava7Files(source1, destination1);
+        System.out.println("Время перемещения файла = " + (System.nanoTime() - start));
     }
 
-    public void run() {
-        while (!checker.stop()) {
-            increment();
-        }
-    }
-}
-
-class InterferenceExample {
-    private static final int HUNDRED_MILLION = 1000000000;
-    private final AtomicInteger counter = new AtomicInteger();
-
-    boolean stop(){
-        return counter.incrementAndGet() > HUNDRED_MILLION;
+    private static void copyFileUsingJava7Files(File source, File destination) throws IOException {
+        Files.copy(source.toPath(), destination.toPath());
     }
 
-    void example() throws InterruptedException {
-        InterferenceThread thread1 = new InterferenceThread(this);
-        InterferenceThread thread2 = new InterferenceThread(this);
-        thread1.start();
-        thread2.start();
-        thread1.join();
-        thread2.join();
-        System.out.println("Expected: " + HUNDRED_MILLION);
-        System.out.println("Result1: " + thread1.getI());
-        System.out.println("Result2: " + thread2.getI());
+    private static void moveFileUsingJava7Files(File source, File destination) throws IOException {
+        Files.move(source.toPath(), destination.toPath());
     }
+
 }
